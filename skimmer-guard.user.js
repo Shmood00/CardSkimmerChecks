@@ -11,6 +11,7 @@
 // @updateURL    https://raw.githubusercontent.com/Shmood00/CardSkimmerChecks/main/skimmer-guard.meta.js
 // @downloadURL  https://raw.githubusercontent.com/Shmood00/CardSkimmerChecks/main/skimmer-guard.user.js
 // ==/UserScript==
+// Created with Claude, an AI assistant made by Anthropic. Directed, tested and maintained by Shmood00. Not an Anthropic product.
 
 // Everything runs on this device. It never reads, stores or sends what you type.
 const AUTO = true;
