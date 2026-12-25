@@ -1,15 +1,124 @@
-# Card skimmer list
+# Skimmer Guard
 
-A plain-text list of web addresses and code linked to card-skimming attacks seen in 2026, including QuickFetch, PartyLine and PaperCut. Two iPhone tools read `skimmer-list.txt`: a Shortcut and the Skimmer Guard script (`skimmer-guard.user.js`).
+Skimmer Guard helps protect your card when you shop online in Safari on an iPhone.
 
-## Before you use it
+Criminals sometimes hide code in a store's checkout page that copies your card number as you type it. This is called a card skimmer. The page looks normal, and the store often doesn't know.
 
-- A match is a strong warning. No match does not prove a page is safe.
+Skimmer Guard checks payment pages for signs of a skimmer. It locks the card box while it checks, and warns you if something looks wrong.
+
+> **It can't catch everything.** No warning doesn't mean a page is safe. Apple Pay or PayPal is still safer than typing your card number.
+
+## Made with AI
+
+The code, the skimmer list and this guide were created with **Claude**, an AI assistant made by Anthropic. [Shmood00](https://github.com/Shmood00) directed the project, tested it on an iPhone and maintains it.
+
+AI can make mistakes, and no independent security expert has reviewed this project. The code is all here if you'd like to check it. This isn't an Anthropic product, and Anthropic doesn't endorse or support it.
+
+## What you need
+
+- An iPhone with iOS 15.1 or later
+- The Safari browser
+- The [Userscripts app](https://apps.apple.com/app/userscripts/id1463298887) from the App Store. It's made by a separate developer and runs small add-on scripts in Safari.
+
+## Install it
+
+### Step 1: Get the app
+
+1. Install **Userscripts** from the App Store.
+2. Open it once, then close it.
+
+### Step 2: Turn it on in Safari
+
+1. Open the **Settings** app.
+2. Go to **Apps > Safari > Extensions > Userscripts**. On older versions of iOS, go to **Safari > Extensions > Userscripts**.
+3. Turn it on.
+4. Set **All Websites** to **Allow**.
+
+It needs this access to check any store you visit. It also means the script can see the pages you open, so only install scripts from people you trust. You can read all of this one's code in this repository.
+
+### Step 3: Add Skimmer Guard
+
+1. In **Safari**, open the [Skimmer Guard script](https://raw.githubusercontent.com/Shmood00/CardSkimmerChecks/main/skimmer-guard.user.js). You'll see a page of code. That's normal.
+2. Tap the **page menu button** in the address bar.
+3. Tap **Userscripts**.
+4. Tap the message that says a script was found, then tap **Install**.
+
+### Step 4: Check that it works
+
+1. Open the [test page](https://en.wikipedia.org/wiki/Web_skimming?skimmer-live-test) in Safari. It's a normal Wikipedia page and isn't infected.
+2. Wait about five seconds.
+
+A green screen should appear with three lines that say **PASSED**. Tap **Close**, and you're done.
+
+## Using it
+
+You don't need to do anything. Shop as usual, and it starts by itself on most payment pages.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| **Skimmer Guard is on** | It's watching and hasn't found anything so far | Carry on, but remember it can miss things |
+| **Checking this page** | The card box is locked for up to 8 seconds | Wait a moment |
+| **Couldn't read some scripts** | The check is incomplete | Use Apple Pay or PayPal if you can |
+| **CAUTION** | Something looks unusual, but it may be a false alarm | Use Apple Pay or PayPal, or shop somewhere else |
+| **STOP** | It found signs of a known skimmer | Don't enter your card. Leave the page |
+
+**Already typed your card on a page that shows STOP?** Call the number on the back of your card and tell your bank.
+
+## If something isn't working
+
+**There's no green screen on the test page**
+- Check that Userscripts is on and **All Websites** is set to **Allow**.
+- Reload the page, and make sure the address still ends in `?skimmer-live-test`.
+
+**Userscripts isn't in the page menu**
+- Open the app once, then repeat Step 2.
+
+**There's no install message**
+- Reload the script page. The address must end in `skimmer-guard.user.js`.
+
+**There's no note on a checkout page**
+- Some stores aren't recognized. Tap the card box, which often starts the check. If you still see nothing, assume the page wasn't checked.
+
+**A store you trust is blocked**
+- You can tap **Unlock and continue** on a CAUTION. Please also [report it](https://github.com/Shmood00/CardSkimmerChecks/issues) with the store's name and the exact warning. Never include your card details.
+
+## Updating
+
+- **The skimmer list** updates by itself.
+- **The script** doesn't always. To get the newest version, repeat Step 3 and install it over the old one.
+
+## Removing it
+
+Go to **Settings > Apps > Safari > Extensions > Userscripts** and turn it off, or delete the Userscripts app.
+
+## Your privacy
+
+- It never saves or sends what you type, including your card number.
+- The checks run on your iPhone.
+- On payment pages, it looks up how old the page's web addresses are. To do that, it sends those domain names, such as `store.com`, to public registries (Verisign and rdap.org).
+- It downloads the skimmer list from GitHub, and downloads a page's script files again to check them.
+
+## What it can't do
+
+- Protect you inside store apps, or in pages that open inside apps like Instagram or Facebook
+- Work in other browsers, such as Chrome
+- Work in private tabs, unless you allow Userscripts in Private Browsing
+- See theft that happens on the store's own servers
+- Catch every new or well-hidden skimmer
+
+This is a volunteer project and comes with no guarantee.
+
+---
+
+## For contributors
+
+`skimmer-list.txt` is the list of attacker addresses and code that the script reads.
+
 - `domain`, `ip`, `path` and `code` lines trigger **STOP**. `watch` lines are less certain and only trigger **CAUTION**.
-- The list is meant to name attacker addresses only. If a store that was attacked appears by mistake, please report it.
+- List attackers only, never the stores that were attacked.
 - Don't open any address on the list.
 
-## Format
+### List format
 
 One entry per line. Lines starting with `#` are notes.
 
@@ -24,7 +133,7 @@ One entry per line. Lines starting with `#` are notes.
 
 In `skimmer-list.txt`, separate code pieces with a plain `|`.
 
-## Adding entries
+### Adding entries
 
 1. Only add entries from a published security report, and name the report in the commit message.
 2. Don't add shared services such as `workers.dev` or `amazonaws.com`. Add the exact subdomain instead.
@@ -40,4 +149,4 @@ In `skimmer-list.txt`, separate code pieces with a plain `|`.
 
 ## Mistakes
 
-If something is listed in error, open an issue with the entry and the reason.
+If something is listed in error, [open an issue](https://github.com/Shmood00/CardSkimmerChecks/issues) with the entry and the reason.
