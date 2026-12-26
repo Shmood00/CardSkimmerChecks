@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Skimmer Guard
 // @description  Watches payment pages as they load, locks card fields until scripts are checked, and blocks known card skimmers.
-// @version      1.1.0
+// @version      1.1.1
 // @match        *://*/*
 // @run-at       document-start
 // @inject-into  content
@@ -14,7 +14,7 @@
 // Created with Claude, an AI assistant made by Anthropic. Directed, tested and maintained by Shmood00. Not an Anthropic product.
 
 // Everything runs on this device. It never reads, stores or sends what you type.
-const AUTO = true;
+const AUTO = true, VERSION = "1.1.1";
 const get = async k => { try { return await GM.getValue(k); } catch (e) { return undefined; } };
 const put = async (k, v) => { try { await GM.setValue(k, v); } catch (e) {} };
 const ask = (url, ms) => new Promise((ok, no) => {
@@ -67,7 +67,7 @@ function fromB64(t) { let out = "", bits = 0, n = 0; for (const c of t) { const 
 function reveal(text) {
   const out = []; let m, left = 60;
   const b64 = /["'`]([A-Za-z0-9+\/]{16,200000}={0,2})["'`]/g; while (left && (m = b64.exec(text))) { const t = fromB64(m[1]); if (/^[\x09\x0a\x0d\x20-\x7e]{12}/.test(t)) { out.push(t); left--; } }
-  const codes = /(?:\d{2,3}\s*,\s*){11,}\d{2,3}/g; left = 40; while (left && (m = codes.exec(text))) { const t = String.fromCharCode(...m[0].split(",").slice(0, 20000).map(Number)); if (/^[\x09\x0a\x0d\x20-\x7e]{12}/.test(t)) { out.push(t); left--; } }
+  const codes = /(?:\d{2,3}\s*,\s*){11,}\d{2,3}/g; left = 40; while (left && (m = codes.exec(text))) { const t = String.fromCharCode(...m[0].split(",").slice(0, 20000).map(Number)); if (/^[\x09\x0a\x0d\x20-\x7e]{12}/.test(t)) { out.push(t, t.split("").reverse().join("")); left--; } }
   if (/(?:\\x[0-9a-f]{2}){6}/i.test(text)) out.push(text.replace(/\\x([0-9a-f]{2})/gi, (x, h) => String.fromCharCode(parseInt(h, 16))));
   return out;
 }
@@ -93,6 +93,7 @@ function codeHit(text) {
 const RULES = [], WATCHED = new Set();
 function checkWatched(raw) { const p = split(raw); if (!p) return null; const a = p.host.split("."); for (let i = 0; i < a.length - 1; i++) { const d = a.slice(i).join("."); if (WATCHED.has(d)) return "Address on the community watch list: " + d; } return null; }
 const TOO_BROAD = /^(?:(?:s3\.)?amazonaws\.com|workers\.dev|pages\.dev|github\.io|githubusercontent\.com|github\.com|netlify\.app|vercel\.app|web\.app|co\.uk|com\.au)$/;
+let NEWEST = ""; // newest version of the live script, as noted in the list
 async function loadList() {
   if (!LIST_URL) return "List: built in, " + BUILT;
   const failed = "List: couldn't load your online list, so this used the built-in one from " + BUILT;
@@ -101,7 +102,7 @@ async function loadList() {
     const text = await r.loadString(); if (r.response && r.response.statusCode >= 400) return failed;
     let date = "no date", good = 0, bad = 0;
     for (const raw of text.split(/\r?\n/)) {
-      const line = raw.trim(); if (!line || line[0] === "#") continue;
+      const line = raw.trim(), nv = /^# newest script: (\d+\.\d+\.\d+)$/.exec(line); if (nv) NEWEST = nv[1]; if (!line || line[0] === "#") continue;
       const m = /^(\w+)\s+(.+)$/.exec(line), kind = m && m[1].toLowerCase(), v = m && m[2].trim(), low = v && v.toLowerCase();
       if (kind === "updated" && /^\d{4}-\d\d-\d\d$/.test(v)) { date = v; continue; }
       if (kind === "domain" && /^(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]+$/.test(low) && !SKIP.has(low) && !TOO_BROAD.test(low)) DOMAINS.add(low);
@@ -123,6 +124,7 @@ function checkBehaviour(text, name) {
   const runs = /\(0,\s*eval\)|\beval\(|new Function\(|\bFunction\(\s*["'`]/.test(text);
   if (talks && runs) return "Opens a hidden connection and runs code it receives";
   if (talks && text.length < 60000 && /a=(?:ice-pwd|fingerprint):/.test(text) && /webrtc-datachannel/.test(text) && !/getUserMedia|addTrack|addTransceiver/.test(text)) return "Opens a hidden connection with built-in server details";
+  if (/RSA-OAEP/.test(text) && /MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A/.test(text) && /cc-number|card-?_?num|\bcvv2?\b|\bcvc\b/i.test(text) && /sendBeacon|\bfetch\(|XMLHttpRequest/.test(text) && text.length < 90000) return "Small script that collects card details and locks them with its own key";
   if (/\bsk_(?:live|test)_[0-9A-Za-z]{16,}/.test(text)) return "Contains a secret payment key that should never be in a web page";
   if (/gtm\.start/.test(text) && /atob\(\s*["'`][A-Za-z0-9+\/=]{200,}/.test(text) && !/googletagmanager\.com\/gtm\.js/.test(text)) return "Imitates Google Tag Manager and hides code";
   if (LIBRARY.test(name) && (talks || text.includes("new WebSocket("))) return "Library file with a hidden connection added";
@@ -131,6 +133,13 @@ function checkBehaviour(text, name) {
   return null;
 }
 // Domain age: attackers register new domains just before an attack. Only domain names are sent to the public registry.
+// Made-to-order skimmers: a file named after this store, loaded from someone else's address, such as other-site/js/mystore_com/v002/mystore_com.js
+function checkNamed(raw, pageUrl) {
+  const u = split(raw), p = split(pageUrl); if (!u || !p || baseDomain(raw) === baseDomain(pageUrl)) return null;
+  const path = String(raw).replace(/^\w+:\/\/[^\/]+/, "").replace(/[?#].*$/, "").toLowerCase(), m = /^\/(?:js|a|h)\/(?:([\w-]+)\/(?:v\d{3}\/)?)?([\w-]+?)(?:_v\d{3})?\.js$/.exec(path); if (!m) return null;
+  const flat = x => x.replace(/[^a-z0-9]/g, ""), base = baseDomain(pageUrl) || "", names = [flat(base), flat(base.split(".")[0])].filter(x => x.length > 3), file = flat(m[2]);
+  return names.includes(file) && (!m[1] || flat(m[1]) === file) ? "Script named after this store but loaded from another site: " + u.host : null;
+}
 const NEW_DAYS = 90;
 const SKIP = new Set("google.com googleapis.com gstatic.com googletagmanager.com google-analytics.com doubleclick.net facebook.com facebook.net stripe.com stripe.network paypal.com paypalobjects.com shopify.com shopifycdn.com shopifysvc.com cloudflare.com jsdelivr.net unpkg.com amazonaws.com cloudfront.net akamaihd.net apple.com microsoft.com bing.com clarity.ms adobedtm.com githubusercontent.com verisign.com rdap.org braintreegateway.com adyen.com klarna.com tiktok.com pinterest.com wikipedia.org wikimedia.org".split(" "));
 function baseDomain(raw) {
@@ -170,6 +179,8 @@ function pageHook(cfg) {
   const no = (w, name) => new w.DOMException("Blocked by Skimmer Guard", name || "NotAllowedError"), done = new WeakSet();
   // Skimmers read code from a blockchain test network. A shop has no reason to.
   const chain = (u, body) => typeof body === "string" && /"eth_(?:call|getStorageAt)"/.test(body) && /sepolia|holesky|goerli|testnet|0xrpc\.io\/sep|11155111|0xaa36a7/i.test(String(u) + body) && paying() && (tell({ level: 1, what: "Blocked a script fetching hidden code from a blockchain test network" }), true);
+  // Card thieves send encrypted card data as a small JSON package to /x or /cart on another site.
+  const loot = (u, body) => { if (typeof body !== "string" || !/^\s*\{\s*"[de]"\s*:\s*\[?\s*"[A-Za-z0-9+\/=]{200,}/.test(body)) return false; let x; try { x = new URL(String(u), document.baseURI); } catch (e) { return false; } if (x.origin === location.origin || !/^\/(?:x|cart)\/?$/.test(x.pathname) || !paying()) return false; tell({ level: 1, what: "Blocked encrypted data being sent to " + x.hostname + " in the way a known skimmer sends cards" }); return true; };
   function guardWindow(w) {
     if (!w || done.has(w)) return; done.add(w);
     const Real = w.RTCPeerConnection;
@@ -194,9 +205,9 @@ function pageHook(cfg) {
       const wrapped = new Proxy(WS, { construct(t, a, n) { if (bad(web(a[0]))) throw no(w, "SecurityError"); return Reflect.construct(t, a, n); } }); w.WebSocket = wrapped; try { WS.prototype.constructor = wrapped; } catch (e) {}
     }
     for (const k of ["EventSource", "WebTransport"]) if (w[k]) w[k] = new Proxy(w[k], { construct(t, a, n) { if (bad(a[0])) throw no(w, "SecurityError"); return Reflect.construct(t, a, n); } });
-    const f = w.fetch; if (f) w.fetch = function (i, ...r) { const u = (i && i.url) || i; return bad(u) || chain(u, r[0] && r[0].body) ? w.Promise.reject(new w.TypeError("Blocked by Skimmer Guard")) : f.call(this, i, ...r); };
-    const X = w.XMLHttpRequest && w.XMLHttpRequest.prototype; if (X) { const open = X.open, send = X.send, at = new WeakMap(); X.open = function (m, u, ...r) { if (bad(u)) throw no(w, "NetworkError"); at.set(this, u); return open.call(this, m, u, ...r); }; X.send = function (b) { if (chain(at.get(this), b)) throw no(w, "NetworkError"); return send.call(this, b); }; }
-    const N = w.Navigator && w.Navigator.prototype; if (N && N.sendBeacon) { const sb = N.sendBeacon; N.sendBeacon = function (u, ...r) { return bad(u) ? false : sb.call(this, u, ...r); }; }
+    const f = w.fetch; if (f) w.fetch = function (i, ...r) { const u = (i && i.url) || i; return bad(u) || chain(u, r[0] && r[0].body) || loot(u, r[0] && r[0].body) ? w.Promise.reject(new w.TypeError("Blocked by Skimmer Guard")) : f.call(this, i, ...r); };
+    const X = w.XMLHttpRequest && w.XMLHttpRequest.prototype; if (X) { const open = X.open, send = X.send, at = new WeakMap(); X.open = function (m, u, ...r) { if (bad(u)) throw no(w, "NetworkError"); at.set(this, u); return open.call(this, m, u, ...r); }; X.send = function (b) { if (chain(at.get(this), b) || loot(at.get(this), b)) throw no(w, "NetworkError"); return send.call(this, b); }; }
+    const N = w.Navigator && w.Navigator.prototype; if (N && N.sendBeacon) { const sb = N.sendBeacon; N.sendBeacon = function (u, ...r) { return bad(u) || loot(u, r[0]) ? false : sb.call(this, u, ...r); }; }
     for (const [name, key] of [["HTMLScriptElement", "src"], ["HTMLIFrameElement", "src"], ["HTMLImageElement", "src"], ["HTMLLinkElement", "href"]]) {
       const C = w[name]; if (!C) continue; const d = Object.getOwnPropertyDescriptor(C.prototype, key); if (!d || !d.set) continue;
       Object.defineProperty(C.prototype, key, { ...d, set(v) { if (!bad(v)) d.set.call(this, v); } });
@@ -213,7 +224,7 @@ function pageHook(cfg) {
 }
 
 const ID = "g" + [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(36)).join("");
-let hooked = false, limited = false, forced = false, active = false, first = true, pending = 0, settled = false, cleared = 0, attrs = false, holdUntil = 0, failed = 0, read = 0, rtcSeen = null, lists = null, ui = null;
+let waiting = false, offered = false, hooked = false, limited = false, forced = false, active = false, first = true, pending = 0, settled = false, cleared = 0, attrs = false, holdUntil = 0, failed = 0, read = 0, rtcSeen = null, lists = null, ui = null;
 const finds = new Map(), seenFiles = new Set(), seenInline = new WeakSet(), seenDomains = new Set(), seenUrls = new Set(), netUrls = new Set(), locked = new Set();
 const level = () => Math.max(0, ...finds.values());
 document.addEventListener(ID + "ready", () => { hooked = true; });
@@ -240,7 +251,7 @@ const el = (tag, text, css) => { const e = document.createElement(tag); if (text
 const FONT = "font:17px/1.45 -apple-system,system-ui,sans-serif;";
 function pill(text, color, ms) {
   if (!TOP || (ui && ui.full)) return; const { r } = view(); r.replaceChildren(el("div", text, FONT + "font-size:15px;margin:0 12px 84px;padding:10px 14px;border-radius:12px;color:#fff;background:" + color)); r.firstChild.setAttribute("role", "status");
-  clearTimeout(view.t); if (ms) view.t = setTimeout(() => { if (!ui.full) r.replaceChildren(); }, ms);
+  waiting = false; clearTimeout(view.t); if (ms) view.t = setTimeout(() => { if (!ui.full) r.replaceChildren(); }, ms);
 }
 function overlay(title, lines, color, button, onClose) {
   const v = view(); clearTimeout(view.t); v.full = true; v.host.style.setProperty("top", "0", "important");
@@ -285,18 +296,31 @@ function settle() {
     else if (first && AUTO && failed) pill("Skimmer Guard is on, but couldn't read " + failed + " of " + (failed + read) + " scripts, so this check is incomplete.", "#7a4a00", 9000);
     else if (first && AUTO) pill(limited ? "Skimmer Guard is on, but this site limits what it can block. No known signs so far." : "Skimmer Guard is on. No known signs so far.", "#333", 5000);
     else if (first) pill(limited ? "Live check is on, but this site limits what it can block. Wait for the pop-up result." : "Live check is on. Wait for the pop-up result before you type your card.", "#333", 9000);
+    else if (waiting) pill(failed ? "Check finished, but " + failed + " scripts couldn't be read. No known signs so far." : "Check finished. No known signs so far.", failed ? "#7a4a00" : "#333", 5000);
   }
-  first = false;
+  first = false; if (AUTO && TOP && !TEST) offerUpdate();
 }
-async function age(d) { const n = await domainAge(d); if (n !== null && n < NEW_DAYS) report("Very new domain, registered " + n + " days ago: " + d, 1); }
+// Tells the person when a newer script is out. The link is fixed here, so the online list can't point it anywhere else.
+const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+async function offerUpdate() {
+  if (offered || !NEWEST || !newer(NEWEST, VERSION)) return; offered = true;
+  const last = await get("nag"); if (last && Date.now() - last < 864e5) return;
+  setTimeout(() => { if (level() || !settled || (ui && ui.full)) { offered = false; return; }
+    put("nag", Date.now()); pill("Skimmer Guard " + NEWEST + " is out. You have " + VERSION + ". ", "#1f4d3a", 20000);
+    const a = el("a", "How to update", "color:#fff;font-weight:600;text-decoration:underline;display:inline-block;padding:6px 0"); a.href = "https://github.com/Shmood00/CardSkimmerChecks#updating"; a.target = "_blank"; a.rel = "noopener"; ui.r.firstChild.append(a);
+  }, 5500);
+}
+async function age(d) { const n = await domainAge(d); if (n !== null && n < NEW_DAYS) report([...document.scripts].some(s => s.src && baseDomain(s.src) === d && d !== baseDomain(location.href)) ? "Script from a very new domain, registered " + n + " days ago: " + d : "Very new domain, registered " + n + " days ago: " + d, 1); }
 // Signs in the page itself: a fake card form, or code hidden in an image tag.
-const shown = e => { const b = e.getBoundingClientRect(); return b.width > 40 && b.height > 8 && getComputedStyle(e).visibility !== "hidden"; };
+const shown = e => { const b = e.getBoundingClientRect(); return b.right > 0 && b.width > 40 && b.height > 8 && getComputedStyle(e).visibility !== "hidden"; };
 function lookAtPage() {
   if (!attrs) for (const e of document.querySelectorAll("svg[onload],img[onload],img[onerror],style[onload],body[onload],div[onclick]")) for (const k of ["onload", "onerror", "onclick"]) { const v = e.getAttribute(k) || ""; if (/atob\(|fromCharCode|\beval\(/.test(v)) { attrs = true; const hit = checkCode(v); report(hit ? hit + ": hidden in a page tag" : "Hidden code inside an image or page tag", hit ? 2 : 1); } }
   const mine = [...document.querySelectorAll(NUMBER)].some(shown);
   const real = [...document.querySelectorAll('iframe[src*="js.stripe.com"]')].filter(f => /elements-inner-(?:card|payment|accessory-target)/.test(f.src));
   if (mine && real.length && !real.some(shown)) report("The store's real card form is hidden and a different one is showing", 1);
   for (const f of document.querySelectorAll("iframe")) { if (/^https?:/i.test(f.src)) continue; let d; try { d = f.contentDocument; } catch (e) {} if (d && d.querySelector(NUMBER) && shown(f)) report("Card form inside a frame with no web address", 1); }
+  try { for (const k of ["pj_ck", "pj_sent", "pj_idx"]) if (sessionStorage.getItem(k) !== null || localStorage.getItem(k) !== null) report("Traces left in this browser by a known skimmer (" + k + ")", 2); } catch (e) {}
+  for (const e of document.querySelectorAll("script[src]")) { const n = checkNamed(e.src, location.href); if (n) report(n, 1); }
   try { for (const k of ["_mgx_cv", "_d_data_customer_", "136c1e07507f4a97", "136c1e07507f4a98"]) if (localStorage.getItem(k) !== null) report("Traces left in this browser by a known skimmer (" + k + ")", 2); } catch (e) {}
 }
 try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (netUrls.size < 3000) netUrls.add(e.name); }).observe({ type: "resource", buffered: true }); } catch (e) {}
@@ -320,7 +344,7 @@ function scan() {
     else if (!seenInline.has(s) && (!s.type || /javascript|module/i.test(s.type))) { seenInline.add(s); if (s.textContent.length < 5e5) judge(s.textContent, ""); }
   }
   if (TOP) for (const d of new Set([location.href].concat(urls).map(baseDomain))) if (d && !SKIP.has(d) && !seenDomains.has(d) && seenDomains.size < 25) { seenDomains.add(d); age(d); }
-  if (holding()) { lock(); if (!settled && !serious() && card) pill("Checking this page before you type your card\u2026", "#333"); }
+  if (holding()) { lock(); if (!settled && !level() && card) { pill("Checking this page before you type your card\u2026", "#333", 12000); waiting = true; } }
 }
 const share = () => { lists = { hosts: [...DOMAINS], ips: [...IPS], paths: ACCOUNTS }; document.dispatchEvent(new CustomEvent(ID + "add", { detail: JSON.stringify(lists) })); seenUrls.clear(); if (active) for (const u of new Set([location.href].concat([...document.scripts].map(x => x.src), [...netUrls]))) { const w = u && checkWatched(u); if (w) report(w, 1); } scan(); };
 // Card boxes that a page hides from normal searches (shadow DOM) still count when you tap them.
