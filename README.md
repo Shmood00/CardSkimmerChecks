@@ -124,7 +124,7 @@ One entry per line. Lines starting with `#` are notes.
 
 | Line | Meaning |
 |---|---|
-| `updated 2026-12-24` | Date of the last change |
+| `updated 2026-12-25` | Date of the last change |
 | `domain bad-example.com` | Attacker domain, including its subdomains |
 | `ip 192.0.2.1` | Attacker server |
 | `path cdn.example.com/gh/account/` | Attacker account on a shared host |
@@ -144,6 +144,7 @@ In `skimmer-list.txt`, separate code pieces with a plain `|`.
 - Sansec: [QuickFetch](https://sansec.io/research/quickfetch-supply-chain-attacks), [RenCommerce](https://sansec.io/research/rencommerce-webrtc-skimmer), [Convertr](https://sansec.io/research/convertr-plausible-supply-chain-attack), [deepveindrilling](https://sansec.io/research/magento-cms-block-loader-deepveindrilling), [Shopify apps](https://sansec.io/research/shopify-app-supply-chain-attack), [Stripe API](https://sansec.io/research/stripe-api-skimmer-infrastructure), [GorgonAgora](https://sansec.io/research/gorgonagora-fake-storefront-skimming-network), [SVG skimmer](https://sansec.io/research/svg-onload-magecart-skimmer), [WebRTC skimmer](https://sansec.io/research/webrtc-skimmer), [PrestaShop retailer](https://sansec.io/research/global-retailer-prestashop-hacked)
 - [Guardio Labs](https://guard.io/labs/partyline---the-card-skimming-crew-behind-papercut-on-300-payment-pages), Report URI, Reflectiz and [The Hacker News](https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html)
 - [Confiant](https://blog.confiant.com/p/skimming-on-the-blockchain-a-magecart), [ThreatMon](https://threatmon.io/contractskim-a-blockchain-based-magecart-skimmer-campaign-and-cpp-analysis/), [Silent Push](https://www.silentpush.com/blog/magecart/) and [CloudSEK](https://www.cloudsek.com/blog/woocommerce-payment-skimmer-card-data-theft-checkout-backdoor)
+- [Ohey](https://ohey.ca/research/christmas-2026-checkout-skimmers/) and [Scott Helme](https://x.com/Scott_Helme)
 - [ThreatFox by abuse.ch](https://threatfox.abuse.ch/browse/malware/js.magecart/)
 - [Maltrail Trails](https://github.com/stamparm/trails), MIT-licensed version only. See `THIRD-PARTY-NOTICES.md`.
 
