@@ -1,7 +1,8 @@
 # Card skimmer list for the iPhone checker
 # One entry per line. Lines starting with # are notes. Sources are in README.md.
 # Only add attacker addresses, never the stores that were attacked.
-updated 2026-12-25
+updated 2026-12-26
+# newest script: 1.1.1
 
 # STOP: attacker domains named in published reports (subdomains match too)
 domain 1x0.is
@@ -332,6 +333,28 @@ domain rum-metrics.com
 domain tawoauth.com
 domain pogchatauth.com
 domain ssl.guardhub.info
+domain awscloud.live
+domain jquerycloud.ink
+domain pay-cloud.online
+domain wordpressadmin001.workers.dev
+domain vevorcdn.site
+domain cdn-vevor.top
+domain lepointdevente.site
+domain ticketnet.site
+domain staticjs.online
+domain gstatic-cloud.online
+domain cdn-static.ink
+domain evenue.site
+domain fastcdn.ink
+domain jsdeliver.site
+domain maintenancesupply.online
+domain miccostumes.online
+domain s3-aws.site
+domain shoesforcrews.ink
+domain webstatic.online
+domain willer-travel.site
+domain okokde28jjm.workers.dev
+domain kghbghjg.xyz
 
 # STOP: attacker IP addresses
 ip 104.168.146.66
@@ -383,6 +406,26 @@ ip 187.52.42.18
 ip 80.78.19.173
 ip 107.149.55.130
 ip 89.116.44.82
+ip 104.234.172.198
+ip 204.194.49.175
+ip 107.149.55.134
+ip 23.167.252.79
+ip 89.116.171.223
+ip 89.117.172.15
+ip 89.116.44.80
+ip 89.116.246.144
+ip 89.116.246.161
+ip 89.116.246.164
+ip 89.116.246.176
+ip 187.52.42.14
+ip 187.52.42.17
+ip 187.52.42.24
+ip 187.52.42.29
+ip 107.149.55.136
+ip 107.149.55.138
+ip 107.149.55.161
+ip 107.149.55.162
+ip 107.149.55.163
 
 # STOP: attacker accounts on shared hosts
 path cdn.jsdelivr.net/gh/caq586cxk2/
@@ -431,6 +474,11 @@ code MasB: GTM-PLWPKNGV | googletagmanager
 code MasB: GTM-WH6QLG33 | googletagmanager
 code MasB: GTM-KJB8F6F5 | googletagmanager
 code MasB: GTM-NF4ZKC7M | googletagmanager
+code CompatSkim: checkout compatibility extension v1.0.1 | function
+code CompatSkim: pj_ck | pj_sent
+code CompatSkim: window.__pj | RSA-OAEP
+code CompatSkim: __ckout_ | gateOk
+code CompatSkim: holdname | createtime | RSA-OAEP
 
 # CAUTION: community-reported addresses that are less certain. Mostly from Maltrail Trails, commit e7d704c (MIT License).
 watch 0ad.g-content.bid
