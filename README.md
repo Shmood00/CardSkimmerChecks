@@ -57,7 +57,7 @@ You don't need to do anything. Shop as usual, and it starts by itself on most pa
 | What you see | What it means | What to do |
 |---|---|---|
 | **Skimmer Guard is on** | It's watching and hasn't found anything so far | Carry on, but remember it can miss things |
-| **Checking this page** | The card box is locked for up to 8 seconds | Wait a moment |
+| **Checking this page** | The card box is locked for up to 8 seconds. This is not a result | Wait for the message to change. If it doesn't, don't enter your card |
 | **Couldn't read some scripts** | The check is incomplete | Use Apple Pay or PayPal if you can |
 | **CAUTION** | Something looks unusual, but it may be a false alarm | Use Apple Pay or PayPal, or shop somewhere else |
 | **STOP** | It found signs of a known skimmer | Don't enter your card. Leave the page |
@@ -85,7 +85,13 @@ You don't need to do anything. Shop as usual, and it starts by itself on most pa
 ## Updating
 
 - **The skimmer list** updates by itself.
-- **The script** doesn't always. To get the newest version, repeat Step 3 and install it over the old one.
+- **The script** needs a tap from you. From version 1.1.1, it shows a message on payment pages when a newer version is out.
+
+To update the script:
+
+1. In Safari, open the Userscripts menu, the same way you did when you installed it.
+2. If you see an update for Skimmer Guard, tap it.
+3. If you don't, repeat Step 3 above and install the new version over the old one.
 
 ## Removing it
 
@@ -124,7 +130,8 @@ One entry per line. Lines starting with `#` are notes.
 
 | Line | Meaning |
 |---|---|
-| `updated 2026-12-25` | Date of the last change |
+| `updated 2026-12-26` | Date of the last change |
+| `# newest script: 1.1.1` | Newest version of the script. People with an older one see an update message |
 | `domain bad-example.com` | Attacker domain, including its subdomains |
 | `ip 192.0.2.1` | Attacker server |
 | `path cdn.example.com/gh/account/` | Attacker account on a shared host |
@@ -138,6 +145,7 @@ In `skimmer-list.txt`, separate code pieces with a plain `|`.
 1. Only add entries from a published security report, and name the report in the commit message.
 2. Don't add shared services such as `workers.dev` or `amazonaws.com`. Add the exact subdomain instead.
 3. Change the `updated` date.
+4. If you upload a new script, change the `# newest script` line to match its `@version`. Upload the script files first.
 
 ## Sources
 
