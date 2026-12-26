@@ -1,7 +1,7 @@
 # Card skimmer list for the iPhone checker
 # One entry per line. Lines starting with # are notes. Sources are in README.md.
 # Only add attacker addresses, never the stores that were attacked.
-updated 2026-12-24
+updated 2026-12-25
 
 # STOP: attacker domains named in published reports (subdomains match too)
 domain 1x0.is
@@ -301,6 +301,37 @@ domain zqjxun.com
 domain zqvjom.com
 domain zqwvex.com
 domain zvxqur.com
+domain loweclick.com
+domain newrefcl.com
+domain wkxppshj-qx.global.ssl.fastly.net
+domain leusio99.workers.dev
+domain spencersonline.online
+domain buscalibre.online
+domain cdn-etix.shop
+domain jscdn.shop
+domain tomcat-cloud.online
+domain cdnjs.shop
+domain cdnjs.ink
+domain oss-nodejs.site
+domain cdnjquery.net
+domain esashop.store
+domain magadisi.com
+domain setativve.com
+domain suaelexy.com
+domain kalnapolis.com
+domain sallexyhub.com
+domain niinjapost.com
+domain aniolyzr.com
+domain foxistog.com
+domain synickspot.com
+domain fontuse.com
+domain clarityws.org
+domain imgindexer.com
+domain wiciauth.com
+domain rum-metrics.com
+domain tawoauth.com
+domain pogchatauth.com
+domain ssl.guardhub.info
 
 # STOP: attacker IP addresses
 ip 104.168.146.66
@@ -343,6 +374,15 @@ ip 89.117.134.66
 ip 89.117.172.119
 ip 89.117.172.130
 ip 89.31.120.224
+ip 45.207.207.184
+ip 45.207.207.185
+ip 103.114.160.107
+ip 82.29.67.68
+ip 89.116.246.132
+ip 187.52.42.18
+ip 80.78.19.173
+ip 107.149.55.130
+ip 89.116.44.82
 
 # STOP: attacker accounts on shared hosts
 path cdn.jsdelivr.net/gh/caq586cxk2/
@@ -358,6 +398,7 @@ path cdn.jsdelivr.net/gh/qvwx/
 path cdn.jsdelivr.net/gh/wyuvlpnffm/
 path cdn.jsdelivr.net/gh/yjctdg5vy0/
 path cdn.jsdelivr.net/gh/ynup6u7z/
+path cdn.jsdelivr.net/gh/maxjohnson953/
 
 # STOP: known skimmer code. Every piece must be in the same file.
 code PartyLine: RTCPeerConnection | ChatSDK | hello2: | a=ice-lite
@@ -381,6 +422,15 @@ code Stripe API skimmer: GTM-MSDHV3HG | googletagmanager
 code Stripe API skimmer: GTM-TV4CSHVN | googletagmanager
 code SVG skimmer: _mgx_cv | localStorage
 code Magento loader: 136c1e07507f4a97 | localStorage
+code MasB fake Stripe form: __privateStripeFrame | shablon
+code RTCGnaw: __hybridWs | WebSocket
+code MasB: GTM-NM55SS96 | googletagmanager
+code MasB: GTM-5TZZM554 | googletagmanager
+code MasB: GTM-NSKCVNFJ | googletagmanager
+code MasB: GTM-PLWPKNGV | googletagmanager
+code MasB: GTM-WH6QLG33 | googletagmanager
+code MasB: GTM-KJB8F6F5 | googletagmanager
+code MasB: GTM-NF4ZKC7M | googletagmanager
 
 # CAUTION: community-reported addresses that are less certain. Mostly from Maltrail Trails, commit e7d704c (MIT License).
 watch 0ad.g-content.bid
@@ -759,10 +809,8 @@ watch folklorea.lol
 watch follow.hk
 watch fonts-statics.com
 watch fontsbasecdn.com
-watch fontuse.com
 watch foreign649.asia
 watch forjs.online
-watch foxistog.com
 watch fp8565340.temple321.bar
 watch frame185.kim
 watch frankdocs.biz
@@ -1042,7 +1090,6 @@ watch nexusdata.digital
 watch ng79410170.earn454.live
 watch ng88644832.passenger210.bar
 watch nightveilkeep.com
-watch niinjapost.com
 watch nj38996860.salt204.me
 watch nj42584278.salt204.me
 watch nl96544673.block714.mobi
@@ -1202,7 +1249,6 @@ watch safelabdetect.com
 watch salesezen.com
 watch salesurfboard.club
 watch sallexy.com
-watch sallexyhub.com
 watch saltminecomics.com
 watch sam2ur5.ffox.site
 watch sayutracking.co.uk
@@ -1361,7 +1407,6 @@ watch surprise747.credit
 watch sv8091674.operator595.city
 watch sviloon.site
 watch sy21735681.blind227.boutique
-watch synickspot.com
 watch t-afi.com
 watch t81kztrk.com
 watch ta66041257.party257.engineer
